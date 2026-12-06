@@ -501,7 +501,11 @@ CREATE TRIGGER audit_logs_no_truncate BEFORE TRUNCATE ON audit_logs
 5. **Arrays/JSONB grandes** (`unit_keys` com dezenas de milhares) → limite aplicativo (ex.: 10 000 por target) e, se necessário, tabela `flag_target_keys` normalizada.
 6. **Conexões**: pool por instância (`max` 10–20); evitar transações longas no caminho do SDK.
 
-## 8. Migrations e seeds
+## 8. Hospedagem (Supabase) e migrations
+
+O schema é Postgres puro e portável. Se o banco de dev/produção for Supabase (TD-15): usar conexão direta ou pooler em modo *session* para a API e jobs (advisory locks, `SET LOCAL`); manter as tabelas fora do schema exposto pela Data API; **todas** as mudanças de schema via migrations do repositório (nunca pelo painel/MCP), para evitar *drift*.
+
+## 9. Migrations e seeds
 
 - Migrations ordenadas e imutáveis após merge (`0001_init.sql`, …), executadas por Kysely migrator; rollback = nova migration.
 - Seed de desenvolvimento: 1 org, 1 projeto, 3 ambientes, flags de exemplo, usuários por papel.

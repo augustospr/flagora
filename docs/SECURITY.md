@@ -110,6 +110,12 @@ MVP: `express-rate-limit` com store em memória (por instância, 🔶 dependênc
 - Imutabilidade: triggers `BEFORE UPDATE/DELETE/TRUNCATE` que lançam exceção + privilégios do role da aplicação limitados a `INSERT, SELECT` + sem endpoints de escrita. Opcional pós-MVP: encadeamento por hash (`prev_hash`) para detectar adulteração.
 - Eventos de segurança (login falho, criação/rotação/revogação de chave, mudança de papel) também registrados.
 
+### 10.1 Supabase e MCP (TD-15)
+- A aplicação acessa o banco só pela API Express; **Data API/PostgREST do Supabase desabilitada** ou sem as tabelas do Flagora expostas; `service_role` e chaves `anon` fora da aplicação e do repositório.
+- Role da aplicação dedicado, sem `BYPASSRLS`; em `audit_logs`, somente `INSERT, SELECT` (trigger de imutabilidade continua ativo).
+- MCP do Supabase: apenas projeto de **desenvolvimento**, preferencialmente `read_only`; autenticação OAuth feita pelo usuário; nenhum dado de produção ou de clientes acessível pelo MCP. Mudanças de schema só via migrations versionadas.
+- `.mcp.json` pode ser commitado (contém só a URL e o `project_ref`); qualquer token fica fora do repositório.
+
 ## 11. Dependências e supply chain
 
 - `npm ci` + lockfile commitado; `npm audit` no CI; Dependabot/Renovate; poucas dependências no SDK (zero) e na API.

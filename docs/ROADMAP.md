@@ -190,7 +190,8 @@ flowchart LR
 | Antes da F1 | Aprovar dependências (TD-14) e ORM/query builder (TD-06) |
 | Fim da F5 | Revisar vetores de teste e congelar `algorithmVersion = 1` |
 | Fim da F6 | Confirmar contrato `/sdk/v1` (difícil de mudar depois: clientes externos) |
-| Início da F11 | Redis? RLS? SSE? com base em medições reais |
+| Início da F11 | Redis? RLS? SSE? Supabase em produção (pooler, região, custo)? com base em medições reais |
+| Fase 2 | Confirmar projeto Supabase de dev como banco compartilhado e a política de conexão (direta vs. pooler) — TD-15 |
 
 ## Riscos por fase
 Ver [TECHNICAL-DECISIONS.md §4](./TECHNICAL-DECISIONS.md). Os mais críticos: R1 (paridade do motor) na F5/F6; R2 (isolamento) na F3; R4 (concorrência) na F4/F5; R5 (volume de eventos) na F8/F10.

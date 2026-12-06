@@ -115,6 +115,31 @@ Ver `SYSTEM-DESIGN.md §4`. Resumo:
 
 **Itens que NÃO serão adicionados sem nova aprovação:** Prisma, Redis client (`ioredis`), BullMQ, serviços de e-mail, bibliotecas de gráficos (para o dashboard usaremos SVG/CSS simples; se necessário propor `recharts`).
 
+### TD-15 Supabase como Postgres gerenciado + MCP de desenvolvimento 🔶 (decisão do time; detalhes a confirmar)
+
+**Contexto:** em 2026-12-05 o time adicionou o servidor MCP do Supabase ao repositório (`.mcp.json`, escopo de projeto, `project_ref` do projeto de desenvolvimento). Isto não estava no plano original.
+
+**Decisão:** usar o Supabase **apenas como PostgreSQL gerenciado e ferramenta de desenvolvimento**, sem acoplar a aplicação aos produtos Supabase.
+
+| Item | Decisão |
+|---|---|
+| Banco da aplicação | Postgres padrão acessado por `pg` + Kysely via `DATABASE_URL`. Funciona igual em Docker local, Supabase ou qualquer outro Postgres |
+| **Não usar** | `supabase-js`, Supabase Auth, Storage, Realtime, Edge Functions, PostgREST/Data API. Autenticação, RBAC e tenant continuam na API Express (TD-04, TD-07). Evita lock-in e dupla fonte de regras de acesso |
+| Testes de integração e CI | **Postgres local do docker-compose** (determinístico, offline, gratuito). Nunca rodam contra o Supabase |
+| Dev/staging/produção | Supabase é uma opção de hospedagem do banco; projetos **separados por ambiente** (dev ≠ staging ≠ prod) |
+| MCP no repositório | Somente o projeto de **desenvolvimento**. Nunca apontar `project_ref` de produção; considerar modo somente-leitura (`read_only=true`) quando só consulta for necessária |
+| Migrations | Continuam em `apps/api/migrations` (Kysely migrator). O MCP/painel do Supabase **não** deve criar ou alterar schema fora das migrations, para não gerar *drift* |
+
+**Pontos de atenção técnicos**
+1. **Pooler de conexões:** a conexão direta (porta 5432) suporta tudo; o pooler em modo *transaction* (porta 6543) não suporta `SET` de sessão, advisory locks de sessão nem prepared statements persistentes. O plano usa `pg_try_advisory_lock` (jobs) e, na Fase 11, `SET LOCAL app.org_id` (RLS). Regras: a API usa **conexão direta ou pooler em modo *session*** para jobs; trocar para `pg_try_advisory_xact_lock` dentro de transação se o pooler *transaction* for adotado. `SET LOCAL` dentro de transação é compatível.
+2. **RLS:** o Supabase habilita RLS e expõe tabelas via PostgREST por padrão. Como o banco **não** será consumido pela Data API, as tabelas do Flagora devem ficar fora do schema exposto (ou a API desabilitada), e o role da aplicação deve ser dedicado (sem `BYPASSRLS`, só `INSERT, SELECT` em `audit_logs`). Ver SECURITY §10.
+3. **Extensões:** `citext` e `pg_trgm` estão disponíveis no Supabase; `pgcrypto` não é necessário (UUIDv7 gerado na aplicação).
+4. **Segredos:** `DATABASE_URL`, chaves `anon`/`service_role` e tokens OAuth do MCP **nunca** entram no repositório (`.env` ignorado). O `service_role` não é usado pela aplicação.
+5. **Latência:** API e banco na mesma região; o caminho quente do SDK não consulta o banco (cache), então a latência de rede ao banco afeta apenas misses e escritas.
+6. **Plano gratuito:** pausa por inatividade e limites de conexão/armazenamento — adequado apenas para desenvolvimento.
+
+**Alternativas:** (a) só Docker local (mais simples; sem banco compartilhado); (b) Supabase como plataforma completa (rejeitada: lock-in e conflito com a arquitetura de autenticação própria). **Pendente confirmar:** Supabase também será o banco de **produção**? Recomendação: decidir no portão da Fase 11 com base em custo, região e necessidade de pooler/réplicas.
+
 ## 3. Conflitos arquiteturais e requisitos em tensão
 
 | Tensão | Resolução |
@@ -145,7 +170,12 @@ Ver `SYSTEM-DESIGN.md §4`. Resumo:
 | R12 | Abuso do endpoint público de avaliação (client ID) | Alta | Médio | Rate limit por IP + chave, CORS por allowlist de origens do ambiente, flags client-side explícitas |
 | R13 | Dependência de conversão `bigint`/datas/JSONB no front | Baixa | Baixo | Zod no contrato, datas ISO-8601 UTC |
 
+| R14 | MCP do Supabase com permissão de escrita alterando schema/dados fora das migrations, ou apontando para produção | Média | Alto | TD-15: só projeto de dev, `read_only` quando possível, migrations como única fonte de schema, revisão de ações do MCP |
+| R15 | Pooler *transaction* do Supabase quebrando advisory locks / `SET` de sessão | Média | Médio | TD-15: conexão direta/pooler *session* para jobs; locks `xact` |
+
 ## 5. Perguntas em aberto (com recomendação)
+
+0. **Supabase em produção?** Hoje: banco de desenvolvimento + MCP (TD-15). Decidir produção no portão da Fase 11.
 
 1. **Idioma da UI?** Recomendo i18n-ready, texto inicial em **português** (ou inglês, a definir). *Docs em português; código/identificadores em inglês.*
 2. **Provedor de e-mail?** MVP: link de convite copiável. Pós-MVP: SMTP genérico via `nodemailer` 🔶.

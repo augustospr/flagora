@@ -241,4 +241,6 @@ Papéis por organização: **owner > admin > editor > viewer**. Permissões são
 
 ## 11. Docker / ambiente local
 
+**Bancos por contexto (ver TD-15):** testes e CI → Postgres do docker-compose; desenvolvimento compartilhado → projeto Supabase de dev (opcional, via `DATABASE_URL`); produção → a definir. O código não depende de nada específico do Supabase.
+
 `docker-compose.yml` (Fase 1): `postgres:16` com volume e healthcheck. API e web rodam no host (hot reload). `Dockerfile` multi-stage da API na Fase 11. Redis, opcional, via `profiles`.
