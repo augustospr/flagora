@@ -44,3 +44,7 @@ Comece por [`docs/PRD.md`](docs/PRD.md) e [`docs/TECHNICAL-DECISIONS.md`](docs/T
 | [SECURITY](docs/SECURITY.md) | Modelo de segurança |
 | [TESTING](docs/TESTING.md) | Estratégia de testes |
 | [ROADMAP](docs/ROADMAP.md) | Fases e critérios de aceite |
+
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE).
