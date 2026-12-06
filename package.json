@@ -11,5 +11,30 @@
   "engines": {
     "node": ">=22",
     "npm": ">=10"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "build:shared": "npm run build -w @flagora/shared",
+    "dev:api": "npm run build:shared && npm run dev -w @flagora/api",
+    "dev:web": "npm run dev -w @flagora/web",
+    "build": "npm run build:shared && npm run build -w @flagora/api && npm run build -w @flagora/web",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "lint": "npm run build:shared && npm run lint --workspaces --if-present",
+    "test": "npm run build:shared && npm run test --workspaces --if-present",
+    "e2e": "npm run e2e -w @flagora/web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down"
   }
 }

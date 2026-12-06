@@ -3,5 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Configuracao ESLint compartilhada"
+  "description": "Configuracao ESLint compartilhada",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  }
 }

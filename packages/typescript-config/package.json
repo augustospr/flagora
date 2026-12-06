@@ -3,5 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Configuracao TypeScript compartilhada"
+  "description": "Configuracao TypeScript compartilhada",
+  "files": [
+    "base.json",
+    "node.json",
+    "react.json"
+  ]
 }

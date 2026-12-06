@@ -32,6 +32,8 @@ Lint e `tsc` sem erros · testes da fase passando · sem `any` · docs atualizad
 ---
 
 ## Fase 1 — Fundação do repositório
+> **Status: concluída (2026-12-06).** Versões adotadas: Node 22+, TypeScript strict, Express 5, Zod 4 (`z.iso.datetime()`, `z.url()`), Vite, Tailwind 4 (`@tailwindcss/vite`), Vitest. Playwright está configurado (`apps/web/e2e`), mas os navegadores ainda não foram baixados (`npx playwright install`). Postgres do compose na porta **5433** do host.
+
 **Objetivos:** monorepo funcional, qualidade e CI mínimos.
 **Features:** nenhuma de produto.
 **Tarefas técnicas**

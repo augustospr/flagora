@@ -1,0 +1,22 @@
+# Postgres local para desenvolvimento e testes de integracao.
+# (Supabase e opcional para dev compartilhado; ver docs/TECHNICAL-DECISIONS.md TD-15)
+services:
+  postgres:
+    image: postgres:16
+    container_name: flagora-postgres
+    environment:
+      POSTGRES_USER: flagora
+      POSTGRES_PASSWORD: flagora_dev
+      POSTGRES_DB: flagora
+    ports:
+      - '5433:5432'
+    volumes:
+      - flagora-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U flagora -d flagora']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  flagora-pgdata:

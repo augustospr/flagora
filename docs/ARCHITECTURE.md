@@ -146,7 +146,7 @@ sequenceDiagram
 - **Fonte única do contrato:** `@flagora/shared/schemas/*`. Cada endpoint define `RequestSchema` (body/query/params) e `ResponseSchema`. API usa `validate(schema)`; front deriva tipos (`z.infer`) e reaproveita schemas nos formulários.
 - Convenção de nomes: `CreateFlagBodySchema`, `CreateFlagBody` (tipo), `FlagDtoSchema`, `FlagDto`.
 - Nunca expor tipos do banco ao front: repositórios retornam *entities* de domínio; controllers mapeiam para DTOs.
-- Datas: ISO-8601 UTC (`z.string().datetime()`), IDs: UUID v7 (ordenável; gerados na aplicação) ou UUID v4 (`gen_random_uuid()`); recomendado **UUIDv7** para melhor localidade de índice.
+- Datas: ISO-8601 UTC (`z.iso.datetime()`), IDs: UUID v7 (ordenável; gerados na aplicação) ou UUID v4 (`gen_random_uuid()`); recomendado **UUIDv7** para melhor localidade de índice.
 
 ## 5. Frontend
 
